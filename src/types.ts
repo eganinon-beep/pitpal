@@ -38,6 +38,7 @@ export interface FuelRefill {
   fuelBrand?: string; // Fuel Brand
   notes?: string;
   receiptPhoto?: string; // Optional Base64 or Object URL photo of receipt
+  missedPreviousRefill?: boolean; // Skip efficiency calculation for this leg while keeping baseline for next refill
   // Calculated properties
   efficiency?: number; // Calculated efficiency (represents unit of EfficiencyUnit)
 }

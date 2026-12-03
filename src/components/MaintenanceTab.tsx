@@ -249,7 +249,7 @@ export default function MaintenanceTab({
                   >
                     {vehicles.map(v => (
                       <option key={v.id} value={v.id}>
-                        {v.name} ({v.year} {v.make} {v.model}) - {v.licensePlate}
+                        {v.licensePlate ? `${v.name} - ${v.licensePlate}` : v.name}
                       </option>
                     ))}
                   </select>

@@ -205,6 +205,7 @@ export default function App() {
   const [quickFuelPricePerUnit, setQuickFuelPricePerUnit] = useState<number | string>('');
   const [quickFuelTotalCost, setQuickFuelTotalCost] = useState<number | string>('');
   const [quickFuelFullTank, setQuickFuelFullTank] = useState(true);
+  const [quickFuelMissedPrevious, setQuickFuelMissedPrevious] = useState(false);
   const [quickFuelGasStation, setQuickFuelGasStation] = useState('');
   const [quickFuelFuelBrand, setQuickFuelFuelBrand] = useState('');
   const [quickFuelNotes, setQuickFuelNotes] = useState('');
@@ -548,6 +549,7 @@ export default function App() {
     setQuickFuelPricePerUnit('');
     setQuickFuelTotalCost('');
     setQuickFuelFullTank(true);
+    setQuickFuelMissedPrevious(false);
     setQuickFuelGasStation('');
     setQuickFuelFuelBrand('');
     setQuickFuelNotes('');
@@ -728,7 +730,7 @@ export default function App() {
             {/* Header */}
             <div className="p-6 pb-4 border-b border-slate-100 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-2xl">
+                <div className="p-2.5 bg-amber-50 text-amber-600 rounded-2xl">
                   <Gauge className="h-5 w-5" />
                 </div>
                 <div>
@@ -762,7 +764,7 @@ export default function App() {
                   <option value="">-- Choose Vehicle --</option>
                   {vehicles.map(v => (
                     <option key={v.id} value={v.id}>
-                      {v.name} ({v.year} {v.make} {v.model}) - {v.licensePlate}
+                      {v.licensePlate ? `${v.name} - ${v.licensePlate}` : v.name}
                     </option>
                   ))}
                 </select>
@@ -961,16 +963,28 @@ export default function App() {
               ) : (
                 <div className="space-y-4">
                   {/* Checkbox */}
-                  <label className="flex items-center gap-2.5 cursor-pointer py-1.5 border-b border-slate-100 pb-2.5">
-                    <input
-                      id="quick-fuel-fulltank-checkbox"
-                      type="checkbox"
-                      checked={quickFuelFullTank}
-                      onChange={(e) => setQuickFuelFullTank(e.target.checked)}
-                      className="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 h-4.5 w-4.5"
-                    />
-                    <span className="text-xs text-slate-600 font-bold">Filled to Full Tank (recommended for exact mileage tracking)</span>
-                  </label>
+                  <div className="border-b border-slate-100 pb-2.5 space-y-1.5">
+                    <label className="flex items-center gap-2.5 cursor-pointer py-1">
+                      <input
+                        id="quick-fuel-fulltank-checkbox"
+                        type="checkbox"
+                        checked={quickFuelFullTank}
+                        onChange={(e) => setQuickFuelFullTank(e.target.checked)}
+                        className="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 h-4.5 w-4.5 shrink-0"
+                      />
+                      <span className="text-xs text-slate-600 font-bold">Filled to Full Tank</span>
+                    </label>
+                    <label className="flex items-center gap-2.5 cursor-pointer py-1">
+                      <input
+                        id="quick-fuel-missed-prev-checkbox"
+                        type="checkbox"
+                        checked={quickFuelMissedPrevious}
+                        onChange={(e) => setQuickFuelMissedPrevious(e.target.checked)}
+                        className="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 h-4.5 w-4.5 shrink-0"
+                      />
+                      <span className="text-xs text-slate-600 font-bold">Missed recording previous refill</span>
+                    </label>
+                  </div>
 
                   {/* Vehicle Selector */}
                   <div className="space-y-1">
@@ -988,7 +1002,7 @@ export default function App() {
                       <option value="">-- Choose Vehicle --</option>
                       {vehicles.map(v => (
                         <option key={v.id} value={v.id}>
-                          {v.name} ({v.year} {v.make} {v.model}) - {v.licensePlate}
+                          {v.licensePlate ? `${v.name} - ${v.licensePlate}` : v.name}
                         </option>
                       ))}
                     </select>
@@ -1261,6 +1275,7 @@ export default function App() {
                       pricePerUnit: Number(Number(quickFuelPricePerUnit).toFixed(2)),
                       totalCost: Number(Number(quickFuelTotalCost).toFixed(2)),
                       fullTank: quickFuelFullTank,
+                      missedPreviousRefill: quickFuelMissedPrevious,
                       gasStation: quickFuelGasStation.trim() || undefined,
                       fuelBrand: quickFuelFuelBrand.trim() || undefined,
                       notes: quickFuelNotes.trim() || undefined,
@@ -1370,7 +1385,7 @@ export default function App() {
                       <option value="">-- Choose Vehicle --</option>
                       {vehicles.map(v => (
                         <option key={v.id} value={v.id}>
-                          {v.name} ({v.year} {v.make} {v.model}) - {v.licensePlate}
+                          {v.licensePlate ? `${v.name} - ${v.licensePlate}` : v.name}
                         </option>
                       ))}
                     </select>

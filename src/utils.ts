@@ -38,7 +38,7 @@ export function calculateRefillEfficiencies(
         const previous = list[i - 1];
         const distance = current.odometer - previous.odometer;
 
-        if (distance > 0 && current.fullTank && previous.fullTank) {
+        if (distance > 0 && current.fullTank && previous.fullTank && !current.missedPreviousRefill) {
           current.efficiency = computeEfficiency(distance, current.volume, preferences);
         }
       }

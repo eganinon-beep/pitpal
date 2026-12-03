@@ -186,6 +186,7 @@ export default function VehiclesTab({
   const [actGasStation, setActGasStation] = useState('');
   const [actFuelBrand, setActFuelBrand] = useState('');
   const [actFullTank, setActFullTank] = useState(true);
+  const [actMissedPreviousRefill, setActMissedPreviousRefill] = useState(false);
   const [actFuelEditHistory, setActFuelEditHistory] = useState<('volume' | 'price' | 'cost')[]>([]);
 
   // Service Log specific fields
@@ -215,6 +216,7 @@ export default function VehiclesTab({
       setActGasStation(originalRefill.gasStation || '');
       setActFuelBrand(originalRefill.fuelBrand || '');
       setActFullTank(originalRefill.fullTank);
+      setActMissedPreviousRefill(Boolean(originalRefill.missedPreviousRefill));
       setActReceiptPhoto(originalRefill.receiptPhoto || '');
       setActFuelEditHistory(['volume', 'price']);
     } else {
@@ -395,6 +397,7 @@ export default function VehiclesTab({
         gasStation: actGasStation,
         fuelBrand: actFuelBrand,
         fullTank: actFullTank,
+        missedPreviousRefill: actMissedPreviousRefill,
         notes: actNotes,
         receiptPhoto: actReceiptPhoto || undefined
       });
@@ -1821,6 +1824,12 @@ export default function VehiclesTab({
                           <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Tank Status</span>
                           <span className="text-slate-900 font-extrabold">{actFullTank ? 'Filled to Full' : 'Partial Refill'}</span>
                         </div>
+                        {actMissedPreviousRefill && (
+                          <div className="flex justify-between border-b border-slate-100 pb-2">
+                            <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Previous Refill</span>
+                            <span className="text-amber-600 font-extrabold">Missed (Baseline Reset)</span>
+                          </div>
+                        )}
                       </>
                     )}
 
@@ -2022,6 +2031,28 @@ export default function VehiclesTab({
                               <option key={brand} value={brand} />
                             ))}
                           </datalist>
+                        </div>
+                        <div className="col-span-1 sm:col-span-2 pt-1 space-y-2">
+                          <label className="flex items-center gap-2 cursor-pointer text-slate-700 select-none">
+                            <input
+                              id="act-fulltank-checkbox"
+                              type="checkbox"
+                              checked={actFullTank}
+                              onChange={e => setActFullTank(e.target.checked)}
+                              className="w-4 h-4 rounded border border-slate-300 accent-indigo-600 shrink-0"
+                            />
+                            <span className="text-xs font-bold">Filled to Full Tank</span>
+                          </label>
+                          <label className="flex items-center gap-2 cursor-pointer text-slate-700 select-none">
+                            <input
+                              id="act-missed-prev-checkbox"
+                              type="checkbox"
+                              checked={actMissedPreviousRefill}
+                              onChange={e => setActMissedPreviousRefill(e.target.checked)}
+                              className="w-4 h-4 rounded border border-slate-300 accent-indigo-600 shrink-0"
+                            />
+                            <span className="text-xs font-bold">Missed recording previous refill</span>
+                          </label>
                         </div>
                       </>
                     )}

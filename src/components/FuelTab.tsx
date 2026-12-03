@@ -39,6 +39,7 @@ export default function FuelTab({
   const [pricePerUnit, setPricePerUnit] = useState<string>('');
   const [totalCost, setTotalCost] = useState<string>('');
   const [fullTank, setFullTank] = useState(true);
+  const [missedPreviousRefill, setMissedPreviousRefill] = useState(false);
   const [gasStation, setGasStation] = useState('');
   const [fuelBrand, setFuelBrand] = useState('');
   const [notes, setNotes] = useState('');
@@ -225,6 +226,7 @@ export default function FuelTab({
       pricePerUnit: Number(Number(pricePerUnit).toFixed(2)),
       totalCost: Number(Number(totalCost).toFixed(2)),
       fullTank,
+      missedPreviousRefill,
       gasStation: gasStation.trim() || undefined,
       fuelBrand: fuelBrand.trim() || undefined,
       notes: notes.trim() || undefined,
@@ -238,6 +240,7 @@ export default function FuelTab({
     setTotalCost('');
     setFuelEditHistory([]);
     setFullTank(true);
+    setMissedPreviousRefill(false);
     setGasStation('');
     setFuelBrand('');
     setNotes('');
@@ -325,6 +328,20 @@ export default function FuelTab({
                   </label>
                 </div>
 
+                {/* Missed Previous Refill Toggle */}
+                <div className="col-span-1 sm:col-span-2 py-1">
+                  <label className="flex items-center gap-2.5 cursor-pointer text-slate-700 hover:text-slate-900 select-none">
+                    <input
+                      id="refill-missed-prev-checkbox"
+                      type="checkbox"
+                      checked={missedPreviousRefill}
+                      onChange={e => setMissedPreviousRefill(e.target.checked)}
+                      className="w-5 h-5 rounded border border-slate-250 accent-indigo-600 shrink-0 bg-white"
+                    />
+                    <span className="text-xs font-bold block">Missed recording previous refill</span>
+                  </label>
+                </div>
+
                 {/* Vehicle Selector */}
                 <div className="col-span-1 sm:col-span-2 space-y-1">
                   <label className="text-[10px] uppercase font-bold text-slate-455 tracking-wider text-slate-450">Select Vehicle</label>
@@ -336,7 +353,7 @@ export default function FuelTab({
                   >
                     {vehicles.map(v => (
                       <option key={v.id} value={v.id}>
-                        {v.name} ({v.year} {v.make} {v.model}) - {v.licensePlate}
+                        {v.licensePlate ? `${v.name} - ${v.licensePlate}` : v.name}
                       </option>
                     ))}
                   </select>
