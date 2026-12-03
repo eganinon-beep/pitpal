@@ -5,7 +5,7 @@ import {
   TrendingUp, Gauge, ChevronRight, CheckCircle2, CalendarClock, FileText
 } from 'lucide-react';
 import { Vehicle, FuelRefill, MaintenanceLog, RenewalReminder, UserPreferences } from '../types';
-import { formatCurrency, formatEfficiency, formatDate } from '../utils';
+import { formatCurrency, formatEfficiency, formatDate, calculateRefillEfficiencies } from '../utils';
 
 interface DashboardTabProps {
   vehicles: Vehicle[];
@@ -45,7 +45,8 @@ export default function DashboardTab({
 
   // Statistics calculation
   // 1. Average Efficiency
-  const validEfficiencies = currentVehicleRefills
+  const refillsWithEfficiency = calculateRefillEfficiencies(currentVehicleRefills, preferences);
+  const validEfficiencies = refillsWithEfficiency
     .map(r => r.efficiency)
     .filter((e): e is number => e !== undefined && e > 0);
   
@@ -59,7 +60,7 @@ export default function DashboardTab({
     ? `${selectedVehicle.currentOdometer.toLocaleString()} ${preferences.distanceUnit}`
     : vehicles.length > 0 
       ? 'Select vehicle'
-      : 'No vehicles yet';
+      : '--';
   
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0);
@@ -172,13 +173,13 @@ export default function DashboardTab({
             <div className="p-2 bg-slate-50 text-slate-600 rounded-xl border border-slate-100">
               <Gauge className="h-4 w-4" />
             </div>
-            <span className="text-[9px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full uppercase tracking-wider">Gauge</span>
+            <span className="text-[9px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full tracking-wider">{preferences.distanceUnit}</span>
           </div>
           <div className="mt-4 space-y-0.5">
             <h5 className="text-lg font-black font-sans text-slate-900 tracking-tight truncate">
               {currentOdometerDisplay}
             </h5>
-            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Odometer status</p>
+            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Odometer Reading</p>
           </div>
         </div>
 
@@ -188,14 +189,14 @@ export default function DashboardTab({
             <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
               <TrendingUp className="h-4 w-4" />
             </div>
-            <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Avg Fuel</span>
+            <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">{preferences.efficiencyUnit}</span>
           </div>
           <div className="mt-4 space-y-0.5">
             <h5 className="text-2xl font-black font-sans text-slate-900 tracking-tight">
               {avgEfficiency ? avgEfficiency.toFixed(1) : '--'}
             </h5>
             <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
-              {avgEfficiency ? preferences.efficiencyUnit : 'Need refills'}
+              Fuel Efficiency
             </p>
           </div>
         </div>
