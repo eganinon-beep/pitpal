@@ -4,7 +4,7 @@ import {
   CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList
 } from 'recharts';
 import { 
-  PieChart, Download, Upload, Info, AlertCircle, BarChart3, TrendingUp
+  PieChart, Download, Upload, Info, AlertCircle, BarChart3, TrendingUp, Car
 } from 'lucide-react';
 import { Vehicle, FuelRefill, MaintenanceLog, UserPreferences, EfficiencyUnit } from '../types';
 import { formatCurrency, formatEfficiency, calculateRefillEfficiencies } from '../utils';
@@ -15,6 +15,7 @@ interface ReportsTabProps {
   maintenanceLogs: MaintenanceLog[];
   preferences: UserPreferences;
   selectedVehicleId: string | 'all';
+  setSelectedVehicleId: (id: string | 'all') => void;
   // Backup-Restore triggers
   onExportBackup: () => void;
   onImportBackup: (jsonData: string) => boolean;
@@ -26,6 +27,7 @@ export default function ReportsTab({
   maintenanceLogs,
   preferences,
   selectedVehicleId,
+  setSelectedVehicleId,
   onExportBackup,
   onImportBackup
 }: ReportsTabProps) {
@@ -138,28 +140,61 @@ export default function ReportsTab({
       {/* Header */}
       <div className="px-1">
         <h2 className="text-xl font-sans tracking-tight font-bold text-slate-900">Diagnostics</h2>
-        <p className="text-slate-550 text-xs font-semibold">Analyze expenses, efficiency trends, & backups</p>
       </div>
 
       {vehicles.length === 0 ? (
         <div className="text-center py-8 p-6 bg-white border border-slate-200 rounded-3xl text-sm text-slate-500 font-semibold shadow-sm">
-          No vehicles registered. Diagnostic charts require vehicle database history to compile.
+          No vehicles registered.
         </div>
       ) : (
         <>
+          {/* Vehicle Selector Dropdown */}
+          <div className="relative px-1">
+            <select
+              id="reports-vehicle-select-dropdown"
+              value={selectedVehicleId}
+              onChange={(e) => setSelectedVehicleId(e.target.value)}
+              className="w-full h-11 pl-11 pr-10 bg-white border border-slate-200 rounded-2xl text-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 appearance-none cursor-pointer transition shadow-sm"
+            >
+              <option value="all">All Vehicles</option>
+              {vehicles.map(v => (
+                <option key={v.id} value={v.id}>
+                  {v.name} {v.licensePlate ? `(${v.licensePlate})` : ''}
+                </option>
+              ))}
+            </select>
+            <div className="absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
+              {selectedVehicleId === 'all' ? (
+                <Car className="h-4 w-4 text-indigo-600" />
+              ) : (
+                <span
+                  className="w-3 h-3 rounded-full block border border-slate-100 shadow-sm"
+                  style={{ backgroundColor: vehicles.find(v => v.id === selectedVehicleId)?.color || '#6366f1' }}
+                />
+              )}
+            </div>
+            <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
+              <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+
           {/* Spend Summary highlights */}
-          <div className="grid grid-cols-3 gap-3 px-1">
-            <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-              <span className="block text-[8px] uppercase tracking-wider font-bold text-slate-400">Total spent</span>
-              <span className="block text-sm font-extrabold text-slate-900 truncate">{formatCurrency(overallLifetimeSpend, preferences.currency)}</span>
+          <div className="space-y-3 px-1">
+            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-1">
+              <span className="block text-[9px] uppercase tracking-wider font-bold text-slate-400">Total spent</span>
+              <span className="block text-lg font-extrabold text-slate-900 truncate">{formatCurrency(overallLifetimeSpend, preferences.currency)}</span>
             </div>
-            <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-              <span className="block text-[8px] uppercase tracking-wider font-bold text-emerald-600">Fuel cost</span>
-              <span className="block text-sm font-extrabold text-slate-900 truncate">{formatCurrency(totalFuelSpend, preferences.currency)}</span>
-            </div>
-            <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-              <span className="block text-[8px] uppercase tracking-wider font-bold text-indigo-600 font-bold font-sans">Service bills</span>
-              <span className="block text-sm font-extrabold text-slate-900 truncate">{formatCurrency(totalMaintSpend, preferences.currency)}</span>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
+                <span className="block text-[8px] uppercase tracking-wider font-bold text-emerald-600">Fuel cost</span>
+                <span className="block text-sm font-extrabold text-slate-900 truncate">{formatCurrency(totalFuelSpend, preferences.currency)}</span>
+              </div>
+              <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-1">
+                <span className="block text-[8px] uppercase tracking-wider font-bold text-indigo-600 font-bold font-sans">Service bills</span>
+                <span className="block text-sm font-extrabold text-slate-900 truncate">{formatCurrency(totalMaintSpend, preferences.currency)}</span>
+              </div>
             </div>
           </div>
 
@@ -168,7 +203,7 @@ export default function ReportsTab({
             <div className="flex justify-between items-center px-1">
               <div className="space-y-0.5">
                 <h4 className="text-xs font-bold text-slate-900 tracking-wide uppercase flex items-center gap-1.5 font-sans">
-                  <TrendingUp className="h-4 w-4 text-emerald-600" /> Fuel Efficiency Leg Trend
+                  <TrendingUp className="h-4 w-4 text-emerald-600" /> Fuel Efficiency Trend
                 </h4>
               </div>
               {bestEfficiency && (
@@ -219,7 +254,6 @@ export default function ReportsTab({
               <h4 className="text-xs font-bold text-slate-900 tracking-wide uppercase flex items-center gap-1.5 font-sans">
                 <BarChart3 className="h-4 w-4 text-indigo-600" /> Monthly Spending Split
               </h4>
-              <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Fuel spend vs maintenance invoices</p>
             </div>
 
             <div className="h-56 w-full pr-2 text-[10px]" id="monthly-spending-chart">

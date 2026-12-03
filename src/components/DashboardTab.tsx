@@ -468,7 +468,7 @@ function indigoRenAlert(
             {items.length === 0 ? (
               <div className="text-center py-4 px-3 bg-slate-50/70 border border-dashed border-slate-200 rounded-xl">
                 <p className="text-[11px] font-semibold text-slate-500">
-                  No expired or upcoming document expirations within the alert window.
+                  No expired or upcoming document expiration.
                 </p>
               </div>
             ) : (
@@ -617,7 +617,7 @@ function scheduledServiceAlert(
             {items.length === 0 ? (
               <div className="text-center py-4 px-3 bg-slate-50/70 border border-dashed border-slate-200 rounded-xl">
                 <p className="text-[11px] font-semibold text-slate-500">
-                  No overdue or upcoming scheduled services within 1 month or mileage threshold.
+                  No overdue or upcoming scheduled services.
                 </p>
               </div>
             ) : (

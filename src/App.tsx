@@ -705,6 +705,7 @@ export default function App() {
           maintenanceLogs={maintenanceLogs}
           preferences={preferences}
           selectedVehicleId={selectedVehicleId}
+          setSelectedVehicleId={setSelectedVehicleId}
           onExportBackup={handleExportBackup}
           onImportBackup={handleImportBackup}
         />
