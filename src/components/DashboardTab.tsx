@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Car, Plus, Droplet, Wrench, AlertTriangle, 
@@ -163,6 +163,12 @@ export default function DashboardTab({
   const overdueServiceCount = dashboardScheduledServices.filter(item => item.isOverdue).length;
   const upcomingServiceCount = dashboardScheduledServices.length - overdueServiceCount;
 
+  const [visibleOperationsCount, setVisibleOperationsCount] = useState(10);
+
+  useEffect(() => {
+    setVisibleOperationsCount(10);
+  }, [selectedVehicleId]);
+
   // Recent combined timeline items
   const combinedTimelineItems = [
     ...currentVehicleRefills.map(r => ({
@@ -196,8 +202,9 @@ export default function DashboardTab({
     if (a.type === 'odometer' && b.type !== 'odometer') return -1;
     if (b.type === 'odometer' && a.type !== 'odometer') return 1;
     return b.id.localeCompare(a.id);
-  })
-   .slice(0, 5); // Limit recent operation to latest 5 activities
+  });
+
+  const visibleTimelineItems = combinedTimelineItems.slice(0, visibleOperationsCount);
 
   return (
     <div className="space-y-6 pb-24" id="dashboard-tab-container">
@@ -305,14 +312,14 @@ export default function DashboardTab({
           <span className="text-[10px] font-black text-slate-400 tracking-widest uppercase">Recent Operations</span>
         </div>
 
-        {combinedTimelineItems.length === 0 ? (
+        {visibleTimelineItems.length === 0 ? (
           <div className="text-center py-8 space-y-2 border border-dashed border-slate-200 rounded-2xl">
             <CalendarClock className="h-8 w-8 text-slate-300 mx-auto" />
             <p className="text-slate-500 text-xs font-semibold">No operations logged recently.</p>
           </div>
         ) : (
           <div className="space-y-3">
-            {combinedTimelineItems.map((item, index) => {
+            {visibleTimelineItems.map((item, index) => {
               const v = vehicles.find(veh => veh.id === item.vehicleId);
               return (
                 <div 
@@ -359,6 +366,17 @@ export default function DashboardTab({
                 </div>
               );
             })}
+
+            {combinedTimelineItems.length > visibleOperationsCount && (
+              <button
+                id="show-more-operations-btn"
+                type="button"
+                onClick={() => setVisibleOperationsCount(prev => prev + 10)}
+                className="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-indigo-600 text-xs font-bold rounded-xl border border-slate-200 transition cursor-pointer mt-2"
+              >
+                Show more
+              </button>
+            )}
           </div>
         )}
       </div>
