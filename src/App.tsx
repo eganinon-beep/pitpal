@@ -170,6 +170,7 @@ export default function App() {
   const [detailSubTab, setDetailSubTab] = useState<'refills' | 'services'>('refills');
   const [showAddFormInDetail, setShowAddFormInDetail] = useState(false);
   const [initialSelectedActivityId, setInitialSelectedActivityId] = useState<{ id: string, type: 'refill' | 'maintenance' | 'odometer' } | null>(null);
+  const [initialSelectedReminderId, setInitialSelectedReminderId] = useState<string | null>(null);
 
   // Multi-tab quick form launchers
   const [quickAddFuel, setQuickAddFuel] = useState(false);
@@ -623,20 +624,30 @@ export default function App() {
               setActiveTab('vehicles');
             } else if (tabId === 'maintenance') {
               setActiveTab('vehicles');
+              setShowAddFormInDetail(false);
               setDetailSubTab('services');
               if (selectedVehicleId !== 'all') {
                 setSelectedDetailVehicleId(selectedVehicleId);
               } else if (vehicles.length > 0) {
-                setSelectedDetailVehicleId(vehicles[0].id);
+                const vehicleWithScheduled = vehicles.find(v =>
+                  maintenanceLogs.some(m => m.vehicleId === v.id && m.status === 'Scheduled')
+                );
+                setSelectedDetailVehicleId(vehicleWithScheduled ? vehicleWithScheduled.id : vehicles[0].id);
               }
             } else {
               setActiveTab(tabId);
             }
           }}
           onSelectRecentOperation={(id, type, vehicleId) => {
+            setShowAddFormInDetail(false);
             setSelectedDetailVehicleId(vehicleId);
             setInitialSelectedActivityId({ id, type });
             setActiveTab('vehicles');
+          }}
+          onSelectDocument={(reminderId) => {
+            setQuickAddReminder(false);
+            setInitialSelectedReminderId(reminderId);
+            setActiveTab('reminders');
           }}
         />
       </div>
@@ -681,6 +692,8 @@ export default function App() {
           showAddFormImmediately={quickAddReminder}
           onCloseImmediateForm={() => setQuickAddReminder(false)}
           onShowAddFormChange={setIsAddingDocument}
+          initialSelectedReminderId={initialSelectedReminderId}
+          setInitialSelectedReminderId={setInitialSelectedReminderId}
         />
       </div>
 

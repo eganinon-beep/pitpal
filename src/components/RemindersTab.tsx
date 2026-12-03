@@ -13,6 +13,8 @@ interface RemindersTabProps {
   showAddFormImmediately?: boolean;
   onCloseImmediateForm?: () => void;
   onShowAddFormChange?: (show: boolean) => void;
+  initialSelectedReminderId?: string | null;
+  setInitialSelectedReminderId?: (id: string | null) => void;
 }
 
 const REMINDER_TYPES = [
@@ -30,7 +32,9 @@ export default function RemindersTab({
   onDeleteReminder,
   showAddFormImmediately = false,
   onCloseImmediateForm,
-  onShowAddFormChange
+  onShowAddFormChange,
+  initialSelectedReminderId,
+  setInitialSelectedReminderId
 }: RemindersTabProps) {
   const [showAddForm, setShowAddForm] = useState(showAddFormImmediately);
 
@@ -87,6 +91,16 @@ export default function RemindersTab({
     setShowAddForm(true);
     setFormError('');
   };
+
+  useEffect(() => {
+    if (initialSelectedReminderId) {
+      const target = reminders.find(r => r.id === initialSelectedReminderId);
+      if (target) {
+        handleStartEdit(target);
+      }
+      setInitialSelectedReminderId?.(null);
+    }
+  }, [initialSelectedReminderId, reminders]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
